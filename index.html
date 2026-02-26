@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just For Youth | Excellence & Identité</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --vert-fonce: #1b4332;
+            --vert-clair: #74c69d;
+            --off-white: #f8f9fa;
+            --marron: #6c584c;
+            --gold: #d4af37;
+        }
+
+        body {
+            background-color: var(--off-white);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* --- Animations de chargement --- */
+        #loader {
+            position: fixed; width: 100%; height: 100vh; background: white;
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- Navbar Dynamique --- */
+        .navbar {
+            transition: all 0.5s; padding: 20px 0;
+            background: rgba(255,255,255,0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        .navbar.scrolled { padding: 10px 0; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .nav-link { font-weight: 700; color: var(--vert-fonce) !important; position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px; 
+            bottom: 0; left: 0; background: var(--vert-clair); transition: 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* --- Hero Slider Parallax --- */
+        .hero-section { height: 90vh; position: relative; }
+        .slide {
+            position: absolute; inset: 0; background-size: cover; background-position: center;
+            opacity: 0; transform: scale(1.2); transition: 1.5s all ease-in-out;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .slide.active { opacity: 1; transform: scale(1); }
+        .hero-content { 
+            background: rgba(0,0,0,0.3); padding: 40px; border-radius: 20px;
+            backdrop-filter: blur(5px); color: white; border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* --- Stats Animées --- */
+        .stats-wrapper { background: linear-gradient(45deg, var(--vert-fonce), var(--marron)); color: white; padding: 60px 0; }
+        .stat-card { transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-10px); }
+        .stat-number { font-size: 4rem; font-weight: 800; color: var(--vert-clair); }
+
+        /* --- Qui Sommes Nous : Interactif Premium --- */
+        .about-tab-btn {
+            cursor: pointer; padding: 20px; border-radius: 15px; background: white;
+            transition: 0.4s; border: 1px solid #eee; margin-bottom: 15px;
+        }
+        .about-tab-btn.active { background: var(--vert-fonce); color: white; transform: translateX(15px); }
+        .about-img-container { position: relative; overflow: hidden; border-radius: 30px; height: 450px; }
+        .about-img-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .about-text-content { display: none; animation: fadeInRight 0.8s ease forwards; }
+        .about-text-content.active { display: block; }
+
+        /* --- Activités : Thème Midnight --- */
+        #activities { background: #0b1a14; color: white; padding: 100px 0; position: relative; }
+        .act-grid-btn {
+            cursor: pointer; padding: 25px; border-radius: 20px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s; height: 100%; display: flex; flex-direction: column; align-items: center;
+        }
+        .act-grid-btn:hover { background: var(--vert-clair); color: var(--vert-fonce); transform: scale(1.05); }
+        .act-grid-btn.active { background: white; color: var(--vert-fonce); box-shadow: 0 0 30px var(--vert-clair); }
+        .act-detail-viewer {
+            background: white; color: #222; border-radius: 40px; padding: 50px;
+            margin-top: 40px; min-height: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* --- Témoignages Glassmorphism --- */
+        .testi-card {
+            background: white; border-radius: 25px; padding: 40px; height: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: 0.5s;
+            border-top: 5px solid var(--vert-clair);
+        }
+        .testi-card:hover { transform: rotate(2deg); background: var(--off-white); }
+
+        /* --- NOUVEAUX STYLES FOOTER (Mouvement & Contact) --- */
+        .contact-icon-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none !important;
+            display: block;
+            height: 100%;
+        }
+        .contact-icon-box:hover {
+            background: var(--vert-clair);
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(116, 198, 157, 0.3);
+        }
+        .contact-icon-box i { font-size: 2.5rem; margin-bottom: 15px; transition: 0.3s; }
+        .contact-icon-box:hover i { color: var(--vert-fonce) !important; transform: rotate(360deg); }
+        .contact-icon-box span { display: block; font-weight: bold; color: white; font-size: 1.1rem; }
+        .contact-icon-box small { color: rgba(255,255,255,0.6); }
+        .contact-icon-box:hover span, .contact-icon-box:hover small { color: var(--vert-fonce); }
+
+        /* ===== INSCRIPTION SECTION ===== */
+
+#page-inscription {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(27, 67, 50, 0.95), rgba(108, 88, 76, 0.95)),
+                url('https://images.unsplash.com/photo-1523240715627-5d0b511b8340?q=80&w=1920');
+    background-size: cover;
+    background-position: center;
+    z-index: 10000;
+    display: none;
+    overflow-y: auto;
+    backdrop-filter: blur(15px);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 40px;
+    padding: 50px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+}
+
+.close-btn {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    background: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close-btn:hover {
+    transform: rotate(90deg);
+    background: #ff4d4d;
+    color: white;
+}
+    </style>
+</head>
+<body>
+
+     <div id="loader"><img src="https://i.gifer.com/ZZ5H.gif" width="100"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-mosque fs-3 text-success me-2"></i>
+                <i class="fas fa-star-and-crescent text-warning me-2"></i>
+                <a class="navbar-brand fw-bold" href="#" style="color: var(--vert-fonce);">JUST FOR YOUTH</a>
+            </div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navRes">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navRes">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#home">ACCUEIL</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">QUI SOMMES-NOUS ?</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#activities">ACTIVITÉS</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#testimonials">TÉMOIGNAGES</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">CONTACT</a></li>
+                    <li class="nav-item ms-lg-4">
+                        <button onclick="toggleInsc(true)" class="btn btn-success rounded-pill px-4 fw-bold shadow">S'INSCRIRE</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero-section">
+        <div class="slide active" style="background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)), url('image.png');">
+            <div class="hero-content text-center" data-aos="zoom-in">
+                <h1 class="display-2 fw-bold">Éduquer, Épanouir, Réussir</h1>
+                <p class="fs-4">Une jeunesse musulmane fière et engagée</p>
+            </div>
+        </div>
+        <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)), url('imag.png');">
+            <div class="hero-content text-center">
+                <h1 class="display-2 fw-bold">Spiritualité & Partage</h1>
+                <p class="fs-4">Vivez un Ramadan inoubliable avec nous</p>
+            </div>
+        </div>
+        <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)), url('imge.png');">
+            <div class="hero-content text-center">
+                <h1 class="display-2 fw-bold">Nos Enfants, Notre Avenir</h1>
+                <p class="fs-4">Apprendre les valeurs de l'Islam dès le plus jeune âge</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-wrapper">
+        <div class="container">
+            <div class="row text-center g-4">
+                <div class="col-md-4 stat-card" data-aos="fade-up">
+                    <div class="stat-number" data-val="11">0</div>
+                    <div class="fw-bold text-uppercase">Années d'Ancienneté</div>
+                </div>
+                <div class="col-md-4 stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-number" data-val="1000">0</div>
+                    <div class="fw-bold text-uppercase">Élèves Accompagnés</div>
+                </div>
+                <div class="col-md-4 stat-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="stat-number" data-val="15">0</div>
+                    <div class="fw-bold text-uppercase">Encadrants Experts</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-5 overflow-hidden">
+        <div class="container py-5">
+            <h2 class="text-center mb-5 display-4 fw-bold" data-aos="fade-down" style="color: var(--vert-fonce);">Qui sommes-nous ?</h2>
+            <div class="row align-items-center">
+                <div class="col-lg-4" data-aos="fade-right">
+                    <div class="about-tab-btn active" onclick="tabAbout(0, this)">
+                        <i class="fas fa-users-viewfinder me-2"></i> <strong>NOTRE VISION</strong>
+                    </div>
+                    <div class="about-tab-btn" onclick="tabAbout(1, this)">
+                        <i class="fas fa-mosque me-2"></i> <strong>NOS VALEURS</strong>
+                    </div>
+                    <div class="about-tab-btn" onclick="tabAbout(2, this)">
+                        <i class="fas fa-graduation-cap me-2"></i> <strong>NOTRE MISSION</strong>
+                    </div>
+                </div>
+                <div class="col-lg-8" data-aos="fade-left">
+                    <div class="about-box p-4 bg-white rounded-5 shadow-lg">
+                        <div id="about-c-0" class="about-text-content active">
+                            <div class="row align-items-center">
+                                <div class="col-md-5"><div class="about-img-container shadow"><img src="Notre vision.png"></div></div>
+                                <div class="col-md-7 px-4">
+                                    <h3 class="text-success">NOTRE VISION</h3>
+                                    <p>Nous aspirons à une jeunesse pleinement épanouie dans son identité, grâce à notre engagement novateur et bienveillant.</p>
+                                    <p>Just For Youth se veut être le catalyseur d'une génération marocaine consciente de sa force et de ses racines.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="about-c-1" class="about-text-content">
+                            <div class="row align-items-center">
+                                <div class="col-md-5"><div class="about-img-container shadow"><img src="Nos valeurs.png"></div></div>
+                                <div class="col-md-7 px-4">
+                                    <h3 class="text-success">Nos Valeurs</h3>
+                                    <p>Nous encourageons des échanges basés sur l’écoute et le respect, afin de transmettre et renforcer l’identité arabo-musulmane.</p>
+                                    <p>Le respect, l'écoute et le partage sont au cœur de chaque action. Nous prônons l'excellence comportementale (Ihsan).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="about-c-2" class="about-text-content">
+                            <div class="row align-items-center">
+                                <div class="col-md-5"><div class="about-img-container shadow"><img src="Notre mission.png"></div></div>
+                                <div class="col-md-7 px-4">
+                                    <h3 class="text-success">NOTRE MISSION</h3>
+                                    <p>Nous sommes une association marocaine œuvrant pour le développement personnel de nos jeunes.</p>
+                                    <p>Notre mission est de bâtir une génération instruite et fière de ses racines, préparée à devenir des citoyens actifs et responsables.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="activities">
+        <div class="container py-5">
+            <h2 class="text-center mb-5 display-4 fw-bold" data-aos="zoom-in">Nos Activités</h2>
+            <div class="row g-4 mb-5">
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="0">
+                    <div class="act-grid-btn active" onclick="showAct(0, this)"><i class="fas fa-calendar-check fs-2 mb-2"></i><small class="text-center">Assises Samedi</small></div>
+                </div>
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="100">
+                    <div class="act-grid-btn" onclick="showAct(1, this)"><i class="fas fa-moon fs-2 mb-2"></i><small class="text-center">Ramadan</small></div>
+                </div>
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="200">
+                    <div class="act-grid-btn" onclick="showAct(2, this)"><i class="fas fa-hand-holding-heart fs-2 mb-2"></i><small class="text-center">Actions Sociales</small></div>
+                </div>
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="300">
+                    <div class="act-grid-btn" onclick="showAct(3, this)"><i class="fas fa-map-marked-alt fs-2 mb-2"></i><small class="text-center">Excursions</small></div>
+                </div>
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="400">
+                    <div class="act-grid-btn" onclick="showAct(4, this)"><i class="fas fa-comments fs-2 mb-2"></i><small class="text-center">Conférences</small></div>
+                </div>
+                <div class="col-6 col-lg-2" data-aos="flip-left" data-aos-delay="500">
+                    <div class="act-grid-btn" onclick="showAct(5, this)"><i class="fas fa-school fs-2 mb-2"></i><small class="text-center">Ateliers</small></div>
+                </div>
+            </div>
+
+            <div class="act-detail-viewer" id="act-viewer" data-aos="zoom-up">
+                <div class="row align-items-center">
+                    <div class="col-lg-6"><img id="act-img" src="Assises samedi.png" class="img-fluid rounded-5 shadow-lg mb-4 mb-lg-0"></div>
+                    <div class="col-lg-6 px-lg-5">
+                        <h2 id="act-title" class="fw-bold text-success mb-3">Assises Samedi matin</h2>
+                        <div id="act-text" class="fs-5">
+                            <p>Chaque samedi, nous offrons aux collégiens et lycéens un moment privilégié de ressourcement identitaire à travers des assises dédiées.</p>
+                            <p>Ces rencontres permettent aux jeunes de se reconnecter avec la culture marocaine et de discuter de valeurs essentielles dans un cadre bienveillant, propice à l'écoute et à l'épanouissement personnel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="py-5 bg-light">
+        <div class="container py-5">
+            <h2 class="text-center mb-5 display-4 fw-bold" style="color: var(--vert-fonce);">Témoignages</h2>
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up">
+                    <div class="testi-card">
+                        <i class="fas fa-quote-left fs-1 text-success opacity-25 mb-3"></i>
+                        <p class="fs-5 italic">"Grâce aux assises du samedi, j'ai enfin trouvé des réponses à mes questions sur mon identité de jeune musulman au Maroc."</p>
+                        <h5 class="fw-bold mt-4 text-success">- Ahmed, 16 ans</h5>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200"><div class="testi-card"><p>"La Omra avec Just For Youth a été l'expérience la plus forte de ma vie. Un encadrement parfait."</p><h5 class="fw-bold mt-4">- Sara, 19 ans</h5></div></div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="400"><div class="testi-card"><p>"Le ftour collectif pendant le Ramadan m'a montré la vraie valeur de la fraternité."</p><h5 class="fw-bold mt-4">- Youssef, 15 ans</h5></div></div>
+                <div class="col-md-4" data-aos="fade-up"><div class="testi-card"><p>"Les conférences nous aident à corriger beaucoup d'idées fausses. C'est très éclairant."</p><h5 class="fw-bold mt-4">- Kenza, 17 ans</h5></div></div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200"><div class="testi-card"><p>"Je suis fier de voir mon fils s'épanouir et devenir plus responsable grâce à vous."</p><h5 class="fw-bold mt-4">- Un parent d'élève</h5></div></div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="400"><div class="testi-card"><p>"Les actions sociales nous apprennent qu'aider les autres est la meilleure des satisfactions."</p><h5 class="fw-bold mt-4">- Mohamed, 14 ans</h5></div></div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-dark text-white py-5">
+        <div class="container text-center">
+            <h2 class="mb-5 fw-bold">REJOIGNEZ-NOUS</h2>
+            <div class="row g-4 justify-content-center">
+                <div class="col-6 col-md-3">
+                    <a href="mailto:justforyouth.maroc@gmail.com" class="contact-icon-box">
+                        <i class="fas fa-envelope text-success"></i>
+                        <span>EMAIL</span>
+                        <small>Écrivez-nous</small>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="tel:+212665104612" class="contact-icon-box">
+                        <i class="fas fa-phone-alt text-success"></i>
+                        <span>APPEL</span>
+                        <small>+212 665 104 612</small>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="https://wa.me/212665104612" target="_blank" class="contact-icon-box">
+                        <i class="fab fa-whatsapp text-success"></i>
+                        <span>WHATSAPP</span>
+                        <small>Chat direct</small>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="#" class="contact-icon-box">
+                        <i class="fab fa-instagram text-success"></i>
+                        <span>INSTAGRAM</span>
+                        <small>@justforyouth</small>
+                    </a>
+                </div>
+            </div>
+            <p class="mt-5 opacity-50">©️ 2026 JUST FOR YOUTH - INNOVE, AGIS ET MARQUE L'HISTOIRE</p>
+        </div>
+    </footer>
+
+    <div id="page-inscription">
+    <div class="close-btn" onclick="toggleInsc(false)">
+        <i class="fas fa-times fs-4"></i>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-lg-10">
+                <div class="glass-card">
+                    <div class="row g-5">
+                        
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-center border-end">
+                            <div class="text-center mb-4">
+                                <i class="fas fa-paper-plane text-success display-1 mb-4"></i>
+                                <h2 class="fw-bold text-success">
+                                    Rejoignez l'aventure !
+                                </h2>
+                                <p class="text-muted">
+                                    Inscrivez votre enfant pour l'année 2026.
+                                </p>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-success text-white rounded-circle p-2 me-3">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <span>Accompagnement personnalisé</span>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-success text-white rounded-circle p-2 me-3">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <span>Valeurs & Éthique</span>
+                            </div>
+
+                            <div class="d-flex align-items-center">
+                                <div class="bg-success text-white rounded-circle p-2 me-3">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <span>Activités innovantes</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <h2 class="fw-bold mb-4 text-success">
+                                Inscription 2026
+                            </h2>
+
+                            <form onsubmit="alert('Merci ! Notre équipe vous contactera sous peu.'); toggleInsc(false); return false;">
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" placeholder="Nom" required>
+                                            <label><i class="fas fa-user me-2"></i>Nom de l'élève</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" placeholder="Âge" required>
+                                            <label><i class="fas fa-birthday-cake me-2"></i>Âge</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-floating">
+                                        <input type="email" class="form-control" placeholder="Email" required>
+                                        <label><i class="fas fa-envelope me-2"></i>Email des parents</label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select">
+                                            <option selected>Casablanca</option>
+                                            <option>Rabat</option>
+                                            <option>Marrakech</option>
+                                            <option>Autre</option>
+                                        </select>
+                                        <label><i class="fas fa-map-marker-alt me-2"></i>Ville</label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-floating">
+                                        <textarea class="form-control" style="height: 100px"></textarea>
+                                        <label><i class="fas fa-comment-dots me-2"></i>Message pour l'équipe</label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-success w-100 rounded-pill py-3 fw-bold shadow-lg">
+                                    VALIDER LA DEMANDE
+                                </button>
+
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialisations
+        AOS.init({ duration: 1000, once: true });
+        
+        window.addEventListener('load', () => {
+            document.getElementById('loader').style.display = 'none';
+        });
+
+        // Navbar Scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Slider Automatique
+        let slideIdx = 0;
+        const slides = document.querySelectorAll('.slide');
+        setInterval(() => {
+            slides[slideIdx].classList.remove('active');
+            slideIdx = (slideIdx + 1) % slides.length;
+            slides[slideIdx].classList.add('active');
+        }, 5000);
+
+        // Compteurs Statistiques
+        const stats = document.querySelectorAll('.stat-number');
+        let started = false;
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400 && !started) {
+                stats.forEach(s => {
+                    let target = +s.dataset.val;
+                    let count = 0;
+                    let inc = target / 50;
+                    let timer = setInterval(() => {
+                        count += inc;
+                        if (count >= target) { s.innerText = target; clearInterval(timer); }
+                        else { s.innerText = Math.floor(count); }
+                    }, 40);
+                });
+                started = true;
+            }
+        });
+
+        // Qui sommes-nous Tabs
+        function tabAbout(idx, btn) {
+            document.querySelectorAll('.about-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.about-text-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('about-c-'+idx).classList.add('active');
+        }
+
+        // Activités Dynamiques
+        const actData = [
+            {
+                t: "Assises Samedi matin",
+                img: "Assises samedi.png",
+                txt: "<p>Chaque samedi, nous offrons aux collégiens et lycéens un moment privilégié de ressourcement identitaire à travers des assises dédiées.</p><p>Ces rencontres permettent aux jeunes de se reconnecter avec la culture marocaine et de discuter de valeurs essentielles dans un cadre bienveillant, propice à l'écoute et à l'épanouissement personnel.</p>"
+            },
+            {
+                t: "Programme Ramadan",
+                img: "Ramadan.png",
+                txt: "<p>Pendant le mois sacré de Ramadan, nous organisons une multitude d'activités enrichissantes pour renforcer les liens communautaires.</p><p>Nous nous réunissons pour un ftour collectif, où les participants partagent un repas convivial après le jeûne. Ces moments créent un esprit de fraternité et d'engagement collectif.</p>"
+            },
+            {
+                t: "Actions Sociales",
+                img: "Action sociale.png",
+                txt: "<p>Nous menons des actions sociales, notamment pendant le mois du Ramadan à travers la distribution d'Iftar boxes, ainsi que d'autres initiatives visant à promouvoir la solidarité et l'entraide au sein de notre communauté.</p><p>Ces moments précieux sont inoubliables pour les jeunes volontaires.</p>"
+            },
+            {
+                t: "Excursions et voyages",
+                img: "Excurtion.png",
+                txt: "<h5>Patrimoine & Aventure</h5><p>Visites de mosquées, musées historiques à Fès ou Marrakech, et randonnées en pleine nature. Nous organisons aussi des voyages vers les lieux saints pour accomplir la <strong>Omra</strong>, encadrés par des formateurs expérimentés.</p>"
+            },
+            {
+                t: "Conférences et débats",
+                img: "Conference.png",
+                txt: "<p>Promouvoir les objectifs éducatifs via des débats sur les défis actuels. Nous corrigeons les idées fausses par l'apport de réponses fondées, tout en favorisant le leadership parmi les jeunes.</p>"
+            },
+            {
+                t: "Ateliers Scolaires",
+                img: "Atelier.png",
+                txt: "<p>Nous intervenons dans les établissements scolaires pour animer des ateliers de sensibilisation. Nous encourageons nos jeunes à s'impliquer dans des débats qui nourrissent leur foi et renforcent leur identité.</p>"
+            }
+        ];
+
+        function showAct(idx, btn) {
+            document.querySelectorAll('.act-grid-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const viewer = document.getElementById('act-viewer');
+            viewer.style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('act-title').innerText = actData[idx].t;
+                document.getElementById('act-img').src = actData[idx].img;
+                document.getElementById('act-text').innerHTML = actData[idx].txt;
+                viewer.style.opacity = 1;
+            }, 300);
+        }
+
+        // Navigation Inscription
+        function toggleInsc(show) {
+    const page = document.getElementById('page-inscription');
+    page.style.display = show ? 'block' : 'none';
+    document.body.style.overflow = show ? 'hidden' : 'auto';
+}
+    </script>
+</body>
+</html>
